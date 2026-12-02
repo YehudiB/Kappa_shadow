@@ -3,84 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>try{var t=localStorage.getItem("ks-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <title>Mini-κ Goniometer + Pin-Shadow Visualizer</title>
 <style>
+  :root {
+    --bg:#070b14; --header-bg:#0a0f1c; --border:#16223a; --card:#0e1526; --text:#e2e8f0;
+    --muted:#7c8aa5; --muted2:#8fa1c0; --text2:#cbd5e1;
+    --input-bg:#0a1120; --input-border:#24345c; --canvas-bg:#0a1120;
+    --btn-bg:#172645; --btn-border:#2c4270; --btn-hover:#1d3057; --btn-text:#dbe6f8;
+    --row-border:#1c2a47; --sol-border:#22345a; --sol-bg:#0b1220; --sol-bad-border:#6b2020; --sol-bad-bg:#180d12;
+    --chk:#aebad0; --tag-bg:rgba(10,15,28,0.62); --mono-accent:#7dd3fc;
+    --accent:#38bdf8; --big:#38bdf8; --warn:#fbbf24; --yes:#f87171; --no:#4ade80; --li:#9fb0cc;
+  }
+  html[data-theme="light"] {
+    --bg:#eef2f7; --header-bg:#ffffff; --border:#d7e0ec; --card:#ffffff; --text:#0f172a;
+    --muted:#64748b; --muted2:#64748b; --text2:#334155;
+    --input-bg:#f8fafc; --input-border:#c3cede; --canvas-bg:#f8fafc;
+    --btn-bg:#e2e8f0; --btn-border:#c3cede; --btn-hover:#cbd5e1; --btn-text:#0f172a;
+    --row-border:#e4eaf3; --sol-border:#c3cede; --sol-bg:#f8fafc; --sol-bad-border:#f1a3a3; --sol-bad-bg:#fef2f2;
+    --chk:#475569; --tag-bg:rgba(255,255,255,0.72); --mono-accent:#0369a1;
+    --accent:#0284c7; --big:#0284c7; --warn:#b45309; --yes:#dc2626; --no:#16a34a; --li:#475569;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #070b14; color: #e2e8f0; }
-  header { padding: 12px 18px 10px; border-bottom: 1px solid #16223a; background: #0a0f1c; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 18px 10px; border-bottom: 1px solid var(--border); background: var(--header-bg); }
+  .htitle { flex: 1; min-width: 0; }
   header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
-  header p { margin: 3px 0 0; font-size: 12px; color: #7c8aa5; }
+  header p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  #themeBtn { flex: none; }
   .page { padding: 12px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
   .stage { display: flex; flex-wrap: wrap; gap: 12px; }
-  .viewport { flex: 1 1 700px; min-width: min(700px, 100%); height: clamp(430px, 62vh, 660px); position: relative; border: 1px solid #16223a; border-radius: 10px; overflow: hidden; background: #070b14; }
+  .viewport { flex: 1 1 700px; min-width: min(700px, 100%); height: clamp(430px, 62vh, 660px); position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
   .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   .viewport canvas:active { cursor: grabbing; }
-  .vtag { position: absolute; left: 12px; top: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: #cbd5e1; background: rgba(10,15,28,0.62); border: 1px solid #16223a; padding: 4px 9px; border-radius: 6px; pointer-events: none; }
-  .hint { position: absolute; left: 12px; bottom: 10px; font-size: 11.5px; color: #7c8aa5; background: rgba(10,15,28,0.62); border: 1px solid #16223a; padding: 4px 9px; border-radius: 6px; pointer-events: none; }
-  .card { background: #0e1526; border: 1px solid #1c2a47; border-radius: 10px; padding: 12px 14px; margin: 0; }
-  .card h2 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; color: #8fa1c0; font-weight: 700; }
+  .vtag { position: absolute; left: 12px; top: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: var(--text2); background: var(--tag-bg); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; pointer-events: none; }
+  .hint { position: absolute; left: 12px; bottom: 10px; font-size: 11.5px; color: var(--muted); background: var(--tag-bg); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; pointer-events: none; }
+  .card { background: var(--card); border: 1px solid var(--row-border); border-radius: 10px; padding: 12px 14px; margin: 0; }
+  .card h2 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted2); font-weight: 700; }
   .motor { margin-bottom: 12px; }
   .motor:last-of-type { margin-bottom: 6px; }
   .mhead { display: flex; align-items: center; gap: 8px; }
   .sym { width: 18px; text-align: center; font-weight: 700; font-size: 16px; flex: none; }
-  .mlabel { flex: 1; color: #7c8aa5; font-size: 11.5px; }
-  input[type=number] { width: 78px; flex: none; background: #0a1120; border: 1px solid #24345c; color: #e2e8f0; border-radius: 6px; padding: 3px 6px; font-size: 13px; text-align: right; }
-  input[type=number]:focus { outline: 1px solid #3b82f6; }
-  .unit { color: #7c8aa5; font-size: 12px; }
+  .mlabel { flex: 1; color: var(--muted); font-size: 11.5px; }
+  input[type=number] { width: 78px; flex: none; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text); border-radius: 6px; padding: 3px 6px; font-size: 13px; text-align: right; }
+  input[type=number]:focus { outline: 1px solid var(--accent); }
+  .unit { color: var(--muted); font-size: 12px; }
   .motor input[type=range] { width: 100%; margin: 8px 0 2px; }
   .btnrow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  button { background: #172645; color: #dbe6f8; border: 1px solid #2c4270; border-radius: 7px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; }
-  button:hover { background: #1d3057; }
+  button { background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border); border-radius: 7px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; }
+  button:hover { background: var(--btn-hover); }
   .big { display: flex; align-items: baseline; gap: 4px; margin: 2px 0 2px; }
-  .big #dtheta { font-size: 40px; font-weight: 800; color: #38bdf8; line-height: 1.05; }
-  .big .deg { font-size: 20px; color: #38bdf8; font-weight: 700; }
-  .cap { font-size: 11.5px; color: #7c8aa5; margin-bottom: 8px; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; font-size: 12.5px; border-top: 1px dashed #1c2a47; }
-  .row span { color: #8fa1c0; }
+  .big #dtheta { font-size: 40px; font-weight: 800; color: var(--big); line-height: 1.05; }
+  .big .deg { font-size: 20px; color: var(--big); font-weight: 700; }
+  .cap { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; font-size: 12.5px; border-top: 1px dashed var(--row-border); }
+  .row span { color: var(--muted2); }
   .row b { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 600; white-space: nowrap; font-size: 12px; }
-  .refvals { font-size: 13px; color: #cbd5e1; font-family: ui-monospace, Menlo, Consolas, monospace; }
-  .dgnote { display: none; font-size: 11.5px; color: #fbbf24; margin-top: 8px; line-height: 1.4; }
-  .startinfo { font-size: 11.5px; color: #8fa1c0; margin-top: 2px; }
-  .sol { border: 1px solid #22345a; border-radius: 8px; padding: 8px 10px; margin-top: 8px; background: #0b1220; }
-  .sol.bad { border-color: #6b2020; background: #180d12; }
+  .refvals { font-size: 13px; color: var(--text2); font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .dgnote { display: none; font-size: 11.5px; color: var(--warn); margin-top: 8px; line-height: 1.4; }
+  .startinfo { font-size: 11.5px; color: var(--muted2); margin-top: 2px; }
+  .sol { border: 1px solid var(--sol-border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; background: var(--sol-bg); }
+  .sol.bad { border-color: var(--sol-bad-border); background: var(--sol-bad-bg); }
   .solhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .solname { font-size: 12.5px; font-weight: 600; color: #dbe6f8; }
+  .solname { font-size: 12.5px; font-weight: 600; color: var(--text); }
   .solhead button { padding: 3px 10px; font-size: 11.5px; }
-  .solmotors { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; color: #7dd3fc; margin-top: 4px; }
-  .solmeta { font-size: 11px; color: #8fa1c0; margin-top: 3px; }
-  .sol.bad .solmeta { color: #f87171; }
-  .pairwise { font-size: 11.5px; color: #8fa1c0; margin-top: 10px; }
-  .legend { display: flex; gap: 12px; margin-top: 10px; font-size: 11.5px; color: #8fa1c0; flex-wrap: wrap; }
+  .solmotors { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; color: var(--mono-accent); margin-top: 4px; }
+  .solmeta { font-size: 11px; color: var(--muted2); margin-top: 3px; }
+  .sol.bad .solmeta { color: var(--yes); }
+  .pairwise { font-size: 11.5px; color: var(--muted2); margin-top: 10px; }
+  .legend { display: flex; gap: 12px; margin-top: 10px; font-size: 11.5px; color: var(--muted2); flex-wrap: wrap; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
-  .note { font-size: 11.5px; color: #7c8aa5; line-height: 1.55; margin: 10px 0 0; }
+  .note { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 10px 0 0; }
   .note sub, .note sup { font-size: 9px; }
-  .chk { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #aebad0; margin-top: 10px; cursor: pointer; user-select: none; }
-  .chk input { accent-color: #38bdf8; width: 14px; height: 14px; flex: none; }
-  .solgroup { font-size: 11px; color: #8fa1c0; margin: 14px 0 2px; letter-spacing: 0.02em; line-height: 1.5; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--chk); margin-top: 10px; cursor: pointer; user-select: none; }
+  .chk input { accent-color: var(--accent); width: 14px; height: 14px; flex: none; }
+  .solgroup { font-size: 11px; color: var(--muted2); margin: 14px 0 2px; letter-spacing: 0.02em; line-height: 1.5; }
   .solgroup:first-child { margin-top: 4px; }
   .motors { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 26px; }
   .trio, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; align-items: start; }
-  .sq { width: 100%; max-width: 480px; display: block; margin: 0 auto; background: #0a1120; border-radius: 6px; }
+  .sq { width: 100%; max-width: 480px; display: block; margin: 0 auto; background: var(--canvas-bg); border-radius: 6px; }
   #cmap { cursor: crosshair; touch-action: none; }
-  #mapInfo { font-size: 11.5px; color: #aebad0; margin-top: 4px; min-height: 15px; font-variant-numeric: tabular-nums; }
-  .legendbar { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 10.5px; color: #7c8aa5; }
+  #mapInfo { font-size: 11.5px; color: var(--chk); margin-top: 4px; min-height: 15px; font-variant-numeric: tabular-nums; }
+  .legendbar { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 10.5px; color: var(--muted); }
   .verdict { font-weight: 700; }
-  .yes { color: #f87171; } .no { color: #4ade80; }
-  .readout { font-size: 12.5px; line-height: 1.65; color: #cbd5e1; }
-  select { background: #0a1120; border: 1px solid #24345c; color: #e2e8f0; border-radius: 6px; padding: 3px 6px; font-size: 12.5px; max-width: 210px; }
-  select:focus { outline: 1px solid #3b82f6; }
+  .yes { color: var(--yes); } .no { color: var(--no); }
+  .readout { font-size: 12.5px; line-height: 1.65; color: var(--text2); }
+  select { background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text); border-radius: 6px; padding: 3px 6px; font-size: 12.5px; max-width: 210px; }
+  select:focus { outline: 1px solid var(--accent); }
   button:disabled { opacity: .45; cursor: default; }
-  details.card summary { cursor: pointer; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; color: #8fa1c0; }
-  details.card ul { margin: 10px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: #9fb0cc; }
+  details.card summary { cursor: pointer; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted2); }
+  details.card ul { margin: 10px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--li); }
   details.card li { margin-bottom: 7px; }
-  details.card li b { color: #cbd5e1; }
-  .sub { font-size: 11.5px; color: #7c8aa5; line-height: 1.55; margin: 10px 0 0; }
+  details.card li b { color: var(--text2); }
+  .sub { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 10px 0 0; }
 </style>
 </head>
 <body>
 <header>
+  <div class="htitle">
   <h1>Mini-κ Goniometer + Pin-Shadow Visualizer</h1>
   <p>ω · κ · φ three-circle geometry and the detector shadow cast by the mount pin and φ arm — one set of motor positions drives both views</p>
+  </div>
+  <button id="themeBtn" type="button" title="toggle light / dark mode">&#9790; dark</button>
 </header>
 <div class="page">
 
@@ -287,6 +311,65 @@
 <script>
 
 'use strict';
+
+/* ---------- theme (light / dark) ---------- */
+var THEMES = {
+  dark: {
+    bg0: '#111a2e', bg1: '#070b14',
+    gridRing: '#182542', gridSpoke: '#131e35',
+    faceStroke: 'rgba(7,11,20,0.45)', labelStroke: 'rgba(7,11,20,0.85)',
+    axOm: 'rgba(96,165,250,0.55)', axKa: 'rgba(45,212,191,0.55)', axPh: 'rgba(167,139,250,0.65)',
+    beamGlow: 'rgba(248,113,113,0.14)', beamLine: 'rgba(248,113,113,0.7)',
+    beamHead: 'rgba(248,113,113,0.75)', beamDash: 'rgba(248,113,113,0.28)',
+    labBeam: '#f8a5a5', labDet: '#9fb0cc', labOm: '#8db4f9', labKa: '#5eead4', labPh: '#c4b5fd', labXYZ: '#b9c5da',
+    mapBg: '#0a1120', mapBorder: '#1c2a47', mapBorder2: '#3b5384', mapGrid: 'rgba(255,255,255,0.16)',
+    mapZero: [10,17,32], mapInit: [22,32,56], mapTipBg: 'rgba(10,17,32,0.75)',
+    muted: '#7c8aa5', muted2: '#8fa1c0', text: '#e2e8f0', text2: '#cbd5e1', white: '#ffffff',
+    coneFill: 'rgba(232,72,50,0.07)', coneStroke: 'rgba(220,70,50,0.55)', coneSpoke: 'rgba(220,70,50,0.18)',
+    detPlateFill: 'rgba(40,58,96,0.45)', detPlateStroke: '#5f7bb0', detGrid: 'rgba(130,150,190,0.22)',
+    detCell: 'rgba(248,90,90,0.42)', circStroke3: 'rgba(110,150,240,0.75)', circText3: '#7aa2f7',
+    rayBlock: 'rgba(225,45,45,0.75)', rayClear: 'rgba(74,222,128,0.30)',
+    armBase: [104,132,178], diskBase: [120,150,196], armStroke: '#9db8e8', armText: '#a5c0f0',
+    axOm2: '#60a5fa', axX: '#4ade80', axY: '#9aa8c0', axKa2: '#2dd4bf', axPh2: '#a78bfa',
+    beamDot: '#38bdf8', sampleDot: '#e2e8f0', sampleDotStroke: '#070b14',
+    detClear: [16,26,46], detBlocked: [214,64,72], detBorder: '#4f6aa3', detCenter: '#5b6b8c',
+    pierce: '#fff1f2', circStroke: 'rgba(125,165,255,0.85)', circText: '#9fc0ff',
+    ramp: [[0,[58,44,120]],[0.1,[96,48,142]],[0.3,[166,54,126]],[0.5,[226,84,88]],[0.75,[250,152,72]],[1,[253,232,128]]]
+  },
+  light: {
+    bg0: '#ffffff', bg1: '#e2e8f0',
+    gridRing: '#dbe3ee', gridSpoke: '#e9eef6',
+    faceStroke: 'rgba(30,41,59,0.30)', labelStroke: 'rgba(255,255,255,0.9)',
+    axOm: 'rgba(37,99,235,0.55)', axKa: 'rgba(13,148,136,0.60)', axPh: 'rgba(124,58,237,0.60)',
+    beamGlow: 'rgba(220,38,38,0.10)', beamLine: 'rgba(220,38,38,0.75)',
+    beamHead: 'rgba(220,38,38,0.80)', beamDash: 'rgba(220,38,38,0.35)',
+    labBeam: '#b91c1c', labDet: '#475569', labOm: '#1d4ed8', labKa: '#0f766e', labPh: '#7c3aed', labXYZ: '#475569',
+    mapBg: '#f8fafc', mapBorder: '#cbd5e1', mapBorder2: '#94a3b8', mapGrid: 'rgba(15,23,42,0.15)',
+    mapZero: [248,250,252], mapInit: [226,232,240], mapTipBg: 'rgba(255,255,255,0.85)',
+    muted: '#64748b', muted2: '#64748b', text: '#0f172a', text2: '#334155', white: '#0f172a',
+    coneFill: 'rgba(220,38,38,0.06)', coneStroke: 'rgba(220,38,38,0.60)', coneSpoke: 'rgba(220,38,38,0.25)',
+    detPlateFill: 'rgba(148,163,184,0.35)', detPlateStroke: '#64748b', detGrid: 'rgba(100,116,139,0.28)',
+    detCell: 'rgba(220,38,38,0.45)', circStroke3: 'rgba(37,99,235,0.80)', circText3: '#1d4ed8',
+    rayBlock: 'rgba(220,38,38,0.80)', rayClear: 'rgba(22,163,74,0.35)',
+    armBase: [148,163,184], diskBase: [156,170,190], armStroke: '#64748b', armText: '#475569',
+    axOm2: '#2563eb', axX: '#16a34a', axY: '#64748b', axKa2: '#0d9488', axPh2: '#7c3aed',
+    beamDot: '#0284c7', sampleDot: '#0f172a', sampleDotStroke: '#ffffff',
+    detClear: [241,245,250], detBlocked: [220,38,38], detBorder: '#94a3b8', detCenter: '#94a3b8',
+    pierce: '#b91c1c', circStroke: 'rgba(37,99,235,0.85)', circText: '#1d4ed8',
+    ramp: [[0,[248,250,252]],[0.1,[191,219,254]],[0.3,[129,140,248]],[0.5,[244,114,182]],[0.75,[251,146,60]],[1,[185,28,28]]]
+  }
+};
+var theme = (document.documentElement.dataset.theme === 'light') ? 'light' : 'dark';
+var T = THEMES[theme];
+function setTheme(name){
+  theme = name; T = THEMES[name];
+  document.documentElement.dataset.theme = name;
+  try { localStorage.setItem('ks-theme', name); } catch (e) {}
+  var b = el('themeBtn');
+  if (b) b.textContent = name === 'light' ? '\u2600 light' : '\u263e dark';
+  scheduleRender(); drawMap();
+  if (typeof PS !== 'undefined'){ if (PS.repaint) PS.repaint(); if (PS.refreshNow) PS.refreshNow(); }
+}
 /* ---------- linear algebra (verified: axis-angle & kappa->Euler round trips) ---------- */
 var D2R = Math.PI / 180, R2D = 180 / Math.PI;
 var I3 = [[1,0,0],[0,1,0],[0,0,1]];
@@ -710,11 +793,11 @@ function drawGrid(b) {
       a = i / 64 * 2 * Math.PI;
       pts.push([Math.cos(a)*rings[j], Math.sin(a)*rings[j], z]);
     }
-    strokePoly(b, pts, '#182542', 1);
+    strokePoly(b, pts, T.gridRing, 1);
   }
   for (i = 0; i < 12; i++) {
     a = i / 12 * 2 * Math.PI;
-    strokePoly(b, [[Math.cos(a)*1.9, Math.sin(a)*1.9, z], [Math.cos(a)*6.5, Math.sin(a)*6.5, z]], '#131e35', 1);
+    strokePoly(b, [[Math.cos(a)*1.9, Math.sin(a)*1.9, z], [Math.cos(a)*6.5, Math.sin(a)*6.5, z]], T.gridSpoke, 1);
   }
 }
 
@@ -756,7 +839,7 @@ function drawSolids(b, G) {
     ctx.closePath();
     ctx.fillStyle = 'rgb(' + Math.round(it.col[0]*it.inten) + ',' + Math.round(it.col[1]*it.inten) + ',' + Math.round(it.col[2]*it.inten) + ')';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(7,11,20,0.45)';
+    ctx.strokeStyle = T.faceStroke;
     ctx.lineWidth = 0.7;
     ctx.stroke();
   }
@@ -769,7 +852,7 @@ function label(b, p, text, color) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(7,11,20,0.85)';
+  ctx.strokeStyle = T.labelStroke;
   ctx.strokeText(text, q[0], q[1]);
   ctx.fillStyle = color;
   ctx.fillText(text, q[0], q[1]);
@@ -778,12 +861,12 @@ function label(b, p, text, color) {
 function drawOverlays(b, G) {
   var kA = kaxisLab(state.om, state.alpha);
   var fA = mv(G.kappa, [0,0,1]);
-  line3(b, [0,0,-4.55], [0,0,1.7], 'rgba(96,165,250,0.55)', 1.4, [7,6]);
-  line3(b, smul(-3.35, kA), smul(1.0, kA), 'rgba(45,212,191,0.55)', 1.4, [7,6]);
-  line3(b, smul(-1.5, fA), smul(1.0, fA), 'rgba(167,139,250,0.65)', 1.4, [7,6]);
+  line3(b, [0,0,-4.55], [0,0,1.7], T.axOm, 1.4, [7,6]);
+  line3(b, smul(-3.35, kA), smul(1.0, kA), T.axKa, 1.4, [7,6]);
+  line3(b, smul(-1.5, fA), smul(1.0, fA), T.axPh, 1.4, [7,6]);
 
-  line3(b, [-5.8,0,0], [-0.66,0,0], 'rgba(248,113,113,0.14)', 8);
-  line3(b, [-5.8,0,0], [-0.66,0,0], 'rgba(248,113,113,0.7)', 3.2);
+  line3(b, [-5.8,0,0], [-0.66,0,0], T.beamGlow, 8);
+  line3(b, [-5.8,0,0], [-0.66,0,0], T.beamLine, 3.2);
   var a1 = projectPt(b, [-0.66,0,0]);
   var a2 = projectPt(b, [-0.84,0.11,0]);
   var a3 = projectPt(b, [-0.84,-0.11,0]);
@@ -793,23 +876,23 @@ function drawOverlays(b, G) {
     ctx.lineTo(a2[0], a2[1]);
     ctx.lineTo(a3[0], a3[1]);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(248,113,113,0.75)';
+    ctx.fillStyle = T.beamHead;
     ctx.fill();
   }
-  line3(b, [-0.4,0,0], [4.5,0,0], 'rgba(248,113,113,0.28)', 2.5, [6,9]);
+  line3(b, [-0.4,0,0], [4.5,0,0], T.beamDash, 2.5, [6,9]);
 
-  label(b, [-3.4,0,0.42], 'X-ray beam', '#f8a5a5');
-  label(b, [4.6,0,2.35], 'detector (schematic)', '#9fb0cc');
+  label(b, [-3.4,0,0.42], 'X-ray beam', T.labBeam);
+  label(b, [4.6,0,2.35], 'detector (schematic)', T.labDet);
   var kp = smul(-2.4, kaxisLab(state.om, state.alpha));
   kp[1] += 0.95;
   var fp = mv(G.kappa, [0,0,-0.9]);
   fp[1] += 0.6;
-  label(b, [0,-1.45,-3.3], 'ω ' + fmt(state.om,1) + '°', '#8db4f9');
-  label(b, kp, 'κ ' + fmt(state.ka,1) + '°', '#5eead4');
-  label(b, fp, 'φ ' + fmt(state.ph,1) + '°', '#c4b5fd');
-  label(b, [-3.2,-3.6,-3.7], 'X', '#b9c5da');
-  label(b, [-4.5,-2.3,-3.7], 'Y', '#b9c5da');
-  label(b, [-4.5,-3.6,-2.4], 'Z', '#b9c5da');
+  label(b, [0,-1.45,-3.3], 'ω ' + fmt(state.om,1) + '°', T.labOm);
+  label(b, kp, 'κ ' + fmt(state.ka,1) + '°', T.labKa);
+  label(b, fp, 'φ ' + fmt(state.ph,1) + '°', T.labPh);
+  label(b, [-3.2,-3.6,-3.7], 'X', T.labXYZ);
+  label(b, [-4.5,-2.3,-3.7], 'Y', T.labXYZ);
+  label(b, [-4.5,-3.6,-2.4], 'Z', T.labXYZ);
 }
 
 var rafPending = false;
@@ -828,8 +911,8 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   VW = w; VH = h;
   var g = ctx.createRadialGradient(w*0.5, h*0.4, 60, w*0.5, h*0.5, Math.max(w,h)*0.8);
-  g.addColorStop(0, '#111a2e');
-  g.addColorStop(1, '#070b14');
+  g.addColorStop(0, T.bg0);
+  g.addColorStop(1, T.bg1);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
   var b = camBasis();
@@ -986,13 +1069,13 @@ function drawMap() {
   c.clearRect(0, 0, w, h);
   var cx = w / 2, cy = h / 2, Rc = w * 0.42, lim = 2 * state.alpha, b, gi, ii, g, p, q;
   function xy(v) { var bb = betaOf(v), a = Math.atan2(v[1], v[0]), r = bb / lim * Rc; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
-  c.fillStyle = '#0a1120'; c.beginPath(); c.arc(cx, cy, Rc, 0, 2 * Math.PI); c.fill();
-  c.strokeStyle = '#1c2a47'; c.lineWidth = 1;
+  c.fillStyle = T.mapBg; c.beginPath(); c.arc(cx, cy, Rc, 0, 2 * Math.PI); c.fill();
+  c.strokeStyle = T.mapBorder; c.lineWidth = 1;
   for (b = 10; b < lim; b += 10) { c.beginPath(); c.arc(cx, cy, b / lim * Rc, 0, 2 * Math.PI); c.stroke(); }
   c.beginPath(); c.moveTo(cx - Rc, cy); c.lineTo(cx + Rc, cy); c.moveTo(cx, cy - Rc); c.lineTo(cx, cy + Rc); c.stroke();
-  c.strokeStyle = '#3b5384'; c.lineWidth = 1.6;
+  c.strokeStyle = T.mapBorder2; c.lineWidth = 1.6;
   c.beginPath(); c.arc(cx, cy, Rc, 0, 2 * Math.PI); c.stroke();
-  c.fillStyle = '#7c8aa5'; c.font = '11px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = T.muted; c.font = '11px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText('2α = ' + fmt(lim, 0) + '°', cx, cy - Rc - 9 + 18);
   c.textAlign = 'left'; c.fillText('x', cx + Rc + 4 > w - 10 ? w - 10 : cx + Rc + 4, cy); c.textAlign = 'center'; c.fillText('y', cx, cy - Rc - 1 < 8 ? 8 : cy - Rc - 1);
   /* separation circle about the start when a trio is frozen */
@@ -1006,15 +1089,15 @@ function drawMap() {
       for (ii = 0; ii < 3; ii++) {
         p = xy(g.items[ii].v);
         c.fillStyle = g.color; c.beginPath(); c.arc(p[0], p[1], 4.2, 0, 2 * Math.PI); c.fill();
-        c.fillStyle = '#e2e8f0'; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center';
-        c.strokeStyle = 'rgba(7,11,20,0.9)'; c.lineWidth = 3; c.strokeText(g.key + (ii + 1), p[0] + 11, p[1] - 9); c.fillText(g.key + (ii + 1), p[0] + 11, p[1] - 9);
+        c.fillStyle = T.text; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center';
+        c.strokeStyle = T.labelStroke; c.lineWidth = 3; c.strokeText(g.key + (ii + 1), p[0] + 11, p[1] - 9); c.fillText(g.key + (ii + 1), p[0] + 11, p[1] - 9);
       }
     }
   }
   p = xy(vdir(state.ref.ka, state.ref.ph, state.alpha));
   c.strokeStyle = '#fb923c'; c.lineWidth = 1.8; c.beginPath(); c.arc(p[0], p[1], 6.5, 0, 2 * Math.PI); c.stroke();
   q = xy(vdir(state.ka, state.ph, state.alpha));
-  c.fillStyle = '#ffffff'; c.strokeStyle = '#38bdf8'; c.lineWidth = 2;
+  c.fillStyle = T.white; c.strokeStyle = T.beamDot; c.lineWidth = 2;
   c.beginPath(); c.arc(q[0], q[1], 4.6, 0, 2 * Math.PI); c.fill(); c.stroke();
 }
 var sepDebounce = null;
@@ -1196,7 +1279,7 @@ const cam = Object.assign({}, CAM0);
 function lineP(pr, a, b, col, w, dash, arrow){ pr.push({ kind:'line', pts:[a,b], col, w:w||1, dash:!!dash, arrow:!!arrow }); }
 function polyP(pr, pts, fill, stroke, sw){ pr.push({ kind:'poly', pts, fill:fill||null, stroke:stroke||null, sw:sw||1 }); }
 function dotP(pr, p, r, fill, stroke){ pr.push({ kind:'dot', pts:[p], r, fill, stroke:stroke||null }); }
-function textP(pr, p, s, col, dx, dy){ pr.push({ kind:'text', pts:[p], s, col:col||'#cbd5e1', dx:dx||8, dy:dy||-8 }); }
+function textP(pr, p, s, col, dx, dy){ pr.push({ kind:'text', pts:[p], s, col:col||T.text2, dx:dx||8, dy:dy||-8 }); }
 
 const LIGHT = norm3([0.5, -0.6, 0.75]);
 function shadeCol(base, n){
@@ -1235,31 +1318,31 @@ function addCone(pr, p){
     const dir = add3(mul3(p, cd), add3(mul3(e[0], sd * Math.cos(ph)), mul3(e[1], sd * Math.sin(ph))));
     qs.push(mul3(dir, Lc));
   }
-  for (let i = 0; i < n; i++) polyP(pr, [[0,0,0], qs[i], qs[i+1]], 'rgba(232,72,50,0.07)', null);
-  polyP(pr, qs, null, 'rgba(220,70,50,0.55)', 1);
-  for (let i = 0; i < 4; i++) lineP(pr, [0,0,0], qs[Math.round(i * n / 4) % n], 'rgba(220,70,50,0.18)', 1);
+  for (let i = 0; i < n; i++) polyP(pr, [[0,0,0], qs[i], qs[i+1]], T.coneFill, null);
+  polyP(pr, qs, null, T.coneStroke, 1);
+  for (let i = 0; i < 4; i++) lineP(pr, [0,0,0], qs[Math.round(i * n / 4) % n], T.coneSpoke, 1);
 }
 
 function addDetector(pr, p, q){
   const x = S.detDist, cy = -S.beamX, cz = -S.beamY, wy = S.detWy, hz = S.detHz;
-  polyP(pr, [[x,cy-wy,cz-hz],[x,cy+wy,cz-hz],[x,cy+wy,cz+hz],[x,cy-wy,cz+hz]], 'rgba(40,58,96,0.45)', '#5f7bb0', 1.5);
+  polyP(pr, [[x,cy-wy,cz-hz],[x,cy+wy,cz-hz],[x,cy+wy,cz+hz],[x,cy-wy,cz+hz]], T.detPlateFill, T.detPlateStroke, 1.5);
   for (let gy = Math.ceil((cy-wy)/50)*50; gy <= cy+wy + 1e-9; gy += 50)
-    lineP(pr, [x,gy,cz-hz], [x,gy,cz+hz], 'rgba(130,150,190,0.22)', 1);
+    lineP(pr, [x,gy,cz-hz], [x,gy,cz+hz], T.detGrid, 1);
   for (let gz = Math.ceil((cz-hz)/50)*50; gz <= cz+hz + 1e-9; gz += 50)
-    lineP(pr, [x,cy-wy,gz], [x,cy+wy,gz], 'rgba(130,150,190,0.22)', 1);
+    lineP(pr, [x,cy-wy,gz], [x,cy+wy,gz], T.detGrid, 1);
   dotP(pr, [x, cy, cz], 2.2, '#8a93a6');            // detector center
-  dotP(pr, [x, 0, 0], 2.6, '#38bdf8');              // direct beam
+  dotP(pr, [x, 0, 0], 2.6, T.beamDot);              // direct beam
   const n = 24, cd = cosDelta(), xi = x - 0.7, cw = 2*wy/n, chh = 2*hz/n;
   for (let iy = 0; iy < n; iy++) for (let iz = 0; iz < n; iz++){
     const y0 = cy - wy + iy * cw, z0 = cz - hz + iz * chh;
     if (blockedYZ(y0 + cw/2, z0 + chh/2, p, cd, q))
-      polyP(pr, [[xi,y0,z0],[xi,y0+cw,z0],[xi,y0+cw,z0+chh],[xi,y0,z0+chh]], 'rgba(248,90,90,0.42)', null);
+      polyP(pr, [[xi,y0,z0],[xi,y0+cw,z0],[xi,y0+cw,z0+chh],[xi,y0,z0+chh]], T.detCell, null);
   }
   const nm = S.detModel === 'custom' ? 'custom' : DETMODELS[S.detModel].label;
   const dim = S.detModel === 'custom'
     ? (2*wy).toFixed(1) + '×' + (2*hz).toFixed(1)
     : DETMODELS[S.detModel].wmm + '×' + DETMODELS[S.detModel].hmm;
-  textP(pr, [x, 0, cz + hz + 16], nm + ': ' + dim + ' mm @ ' + x + ' mm', '#9fb0cc', 8, 12);
+  textP(pr, [x, 0, cz + hz + 16], nm + ': ' + dim + ' mm @ ' + x + ' mm', T.labDet, 8, 12);
   const rc = Math.max(0, Math.min(wy - Math.abs(S.beamX), hz - Math.abs(S.beamY)));
   if (rc > 0){
     const SEG = 60, cpts = [];
@@ -1267,10 +1350,10 @@ function addDetector(pr, p, q){
       const a2 = i / SEG * 2 * Math.PI;
       cpts.push([x, rc * Math.cos(a2), rc * Math.sin(a2)]);
     }
-    polyP(pr, cpts, null, 'rgba(110,150,240,0.75)', 1.2);
+    polyP(pr, cpts, null, T.circStroke3, 1.2);
     const twoTh = Math.atan(rc / x) / DEG;                   // scattering angle 2θ at the circle edge
     const dRes = LAMBDA / (2 * Math.sin(twoTh * DEG / 2));   // Bragg: d = λ/(2 sin θ), with θ = half the scattering angle
-    textP(pr, [x, 0, cz + hz + 30], 'inscribed circle: 2θ = ' + twoTh.toFixed(1) + '°, d = ' + dRes.toFixed(2) + ' Å @ ' + eKeV().toFixed(2) + ' keV', '#7aa2f7', 8, 14);
+    textP(pr, [x, 0, cz + hz + 30], 'inscribed circle: 2θ = ' + twoTh.toFixed(1) + '°, d = ' + dRes.toFixed(2) + ' Å @ ' + eKeV().toFixed(2) + ' keV', T.circText3, 8, 14);
   }
 }
 
@@ -1280,7 +1363,7 @@ function addRays(pr, p, q){
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
     const y = cy - ey + (i + 0.5) * (2*ey/n), z = cz - ez + (j + 0.5) * (2*ez/n);
     const blk = blockedYZ(y, z, p, cd, q);
-    lineP(pr, [0,0,0], [S.detDist, y, z], blk ? 'rgba(225,45,45,0.75)' : 'rgba(74,222,128,0.30)', blk ? 1.4 : 1);
+    lineP(pr, [0,0,0], [S.detDist, y, z], blk ? T.rayBlock : T.rayClear, blk ? 1.4 : 1);
   }
 }
 
@@ -1297,7 +1380,7 @@ function buildScene(){
     const C2 = add3(q.Q1, q.E1), C3 = add3(C2, q.E2), C4 = add3(q.Q1, q.E2);
     const b = 0.45 + 0.55 * Math.abs(dot3(q.n, LIGHT));
     polyP(pr, [q.Q1, C2, C3, C4],
-      'rgb(' + Math.round(104*b) + ',' + Math.round(132*b) + ',' + Math.round(178*b) + ')', '#9db8e8', 1.5);
+      'rgb(' + Math.round(T.armBase[0]*b) + ',' + Math.round(T.armBase[1]*b) + ',' + Math.round(T.armBase[2]*b) + ')', T.armStroke, 1.5);
     if (S.armDiskDia > 0){
       const u = mul3(q.E1, 1 / Math.sqrt(q.e1sq)), v = mul3(q.E2, 1 / Math.sqrt(q.e2sq));
       const r = S.armDiskDia / 2, SEG = 20, bd = 0.4 + 0.52 * Math.abs(dot3(q.n, LIGHT));
@@ -1307,30 +1390,30 @@ function buildScene(){
           const a = i / SEG * 2 * Math.PI;
           pts.push(add3(Cn, add3(mul3(u, r * Math.cos(a)), mul3(v, r * Math.sin(a)))));
         }
-        polyP(pr, pts, 'rgb(' + Math.round(120*bd) + ',' + Math.round(150*bd) + ',' + Math.round(196*bd) + ')', '#9db8e8', 1);
+        polyP(pr, pts, 'rgb(' + Math.round(T.diskBase[0]*bd) + ',' + Math.round(T.diskBase[1]*bd) + ',' + Math.round(T.diskBase[2]*bd) + ')', T.armStroke, 1);
       }
     }
-    textP(pr, add3(add3(q.Q1, mul3(q.E1, 0.5)), mul3(q.E2, 0.5)), 'phi arm', '#a5c0f0', 8, 10);
+    textP(pr, add3(add3(q.Q1, mul3(q.E1, 0.5)), mul3(q.E2, 0.5)), 'phi arm', T.armText, 8, 10);
   }
   // phi marker: a line on the pin surface, spun by the (inert) phi motor — LEFT-handed about the phi axis
   const ph = S.phiMark * DEG;
   const m = add3(mul3(cyl.e[0], rad * Math.cos(ph)), mul3(cyl.e[1], -rad * Math.sin(ph)));
   lineP(pr, add3(cyl.c0, m), add3(cyl.c1, m), '#ff4d6d', 2);
   if (S.showAxes){
-    lineP(pr, [0,0,-70], [0,0,70], '#60a5fa', 2, false, true);
-    textP(pr, [0,0,74], 'omega (lab z)', '#60a5fa');
-    lineP(pr, [0,0,0], [138,0,0], '#4ade80', 2, false, true);
-    textP(pr, [140,0,0], 'x (to detector)', '#4ade80');
-    lineP(pr, [0,-75,0], [0,75,0], '#9aa8c0', 1.5, false, true);
-    textP(pr, [0,80,0], 'y', '#9aa8c0');
+    lineP(pr, [0,0,-70], [0,0,70], T.axOm2, 2, false, true);
+    textP(pr, [0,0,74], 'omega (lab z)', T.axOm2);
+    lineP(pr, [0,0,0], [138,0,0], T.axX, 2, false, true);
+    textP(pr, [140,0,0], 'x (to detector)', T.axX);
+    lineP(pr, [0,-75,0], [0,75,0], T.axY, 1.5, false, true);
+    textP(pr, [0,80,0], 'y', T.axY);
     const khat = kappaAxisDir();
-    lineP(pr, mul3(khat, -50), mul3(khat, 50), '#2dd4bf', 2, true, true);
-    textP(pr, mul3(khat, 54), 'kappa', '#2dd4bf');
-    lineP(pr, mul3(p, -40), mul3(p, 40), '#a78bfa', 2, true, true);
-    textP(pr, mul3(p, 44), 'phi (pin axis)', '#c4b5fd');
+    lineP(pr, mul3(khat, -50), mul3(khat, 50), T.axKa2, 2, true, true);
+    textP(pr, mul3(khat, 54), 'kappa', T.axKa2);
+    lineP(pr, mul3(p, -40), mul3(p, 40), T.axPh2, 2, true, true);
+    textP(pr, mul3(p, 44), 'phi (pin axis)', T.labPh);
   }
-  dotP(pr, [0,0,0], 3.5, '#e2e8f0', '#070b14');
-  textP(pr, [0,0,0], 'sample', '#e2e8f0', 9, 11);
+  dotP(pr, [0,0,0], 3.5, T.sampleDot, T.sampleDotStroke);
+  textP(pr, [0,0,0], 'sample', T.text, 9, 11);
   return pr;
 }
 
@@ -1342,7 +1425,7 @@ function render3D(){
   }
   ctx3.setTransform(dpr3, 0, 0, dpr3, 0, 0);
   const bg3 = ctx3.createRadialGradient(W3 * 0.5, H3 * 0.4, 60, W3 * 0.5, H3 * 0.5, Math.max(W3, H3) * 0.8);
-  bg3.addColorStop(0, '#111a2e'); bg3.addColorStop(1, '#070b14');
+  bg3.addColorStop(0, T.bg0); bg3.addColorStop(1, T.bg1);
   ctx3.fillStyle = bg3; ctx3.fillRect(0, 0, W3, H3);
   const ca = Math.cos(cam.az), sa = Math.sin(cam.az), ce = Math.cos(cam.el), se = Math.sin(cam.el);
   const E = [cam.tx + cam.dist*ce*ca, cam.ty + cam.dist*ce*sa, cam.tz + cam.dist*se];
@@ -1400,7 +1483,7 @@ function render3D(){
   for (const it of items){
     if (it.kind !== 'text') continue;
     const q = it.pp[0];
-    ctx3.lineWidth = 3; ctx3.strokeStyle = 'rgba(7,11,20,0.85)';
+    ctx3.lineWidth = 3; ctx3.strokeStyle = T.labelStroke;
     ctx3.strokeText(it.s, q[0] + it.dx, q[1] + it.dy);
     ctx3.fillStyle = it.col; ctx3.fillText(it.s, q[0] + it.dx, q[1] + it.dy);
   }
@@ -1442,19 +1525,19 @@ function drawDet(){
     for (let px = 0; px < dw; px++){
       const y = cy + wy - (px + 0.5) * (2*wy/dw);                  // column 0 = +y edge (left in this view)
       const i = (py * dw + px) * 4;
-      if (blockedYZ(y, z, p, cd, q)){ img.data[i]=214; img.data[i+1]=64; img.data[i+2]=72; img.data[i+3]=255; }
-      else { img.data[i]=16; img.data[i+1]=26; img.data[i+2]=46; img.data[i+3]=255; }
+      if (blockedYZ(y, z, p, cd, q)){ img.data[i]=T.detBlocked[0]; img.data[i+1]=T.detBlocked[1]; img.data[i+2]=T.detBlocked[2]; img.data[i+3]=255; }
+      else { img.data[i]=T.detClear[0]; img.data[i+1]=T.detClear[1]; img.data[i+2]=T.detClear[2]; img.data[i+3]=255; }
     }
   }
   tctx.putImageData(img, 0, 0);
-  ctxD.fillStyle = '#0a1120'; ctxD.fillRect(0, 0, W, H);
+  ctxD.fillStyle = T.mapBg; ctxD.fillRect(0, 0, W, H);
   ctxD.drawImage(tmpD, x0, y0, dw, dh);
-  ctxD.strokeStyle = '#4f6aa3'; ctxD.lineWidth = 1.5;
+  ctxD.strokeStyle = T.detBorder; ctxD.lineWidth = 1.5;
   ctxD.strokeRect(x0 - 0.5, y0 - 0.5, dw + 1, dh + 1);
   const PX = (yy) => x0 + (cy + wy - yy) / (2*wy) * dw;   // lab y -> canvas x
   const PZ = (zz) => y0 + (cz + hz - zz) / (2*hz) * dh;   // lab z -> canvas y
   // faint gray + at the detector center (differs from the beam when offsets are set)
-  ctxD.strokeStyle = '#5b6b8c'; ctxD.lineWidth = 1;
+  ctxD.strokeStyle = T.detCenter; ctxD.lineWidth = 1;
   ctxD.beginPath();
   ctxD.moveTo(x0 + dw/2 - 4, y0 + dh/2); ctxD.lineTo(x0 + dw/2 + 4, y0 + dh/2);
   ctxD.moveTo(x0 + dw/2, y0 + dh/2 - 4); ctxD.lineTo(x0 + dw/2, y0 + dh/2 + 4);
@@ -1466,7 +1549,7 @@ function drawDet(){
   if (p[0] > 1e-6){
     const t = S.detDist / p[0], yy = t * p[1], zz = t * p[2];
     if (Math.abs(yy - cy) <= wy && Math.abs(zz - cz) <= hz){
-      ctxD.strokeStyle = '#fff1f2'; ctxD.lineWidth = 2;
+      ctxD.strokeStyle = T.pierce; ctxD.lineWidth = 2;
       ctxD.beginPath();
       ctxD.moveTo(PX(yy) - 6, PZ(zz) - 6); ctxD.lineTo(PX(yy) + 6, PZ(zz) + 6);
       ctxD.moveTo(PX(yy) + 6, PZ(zz) - 6); ctxD.lineTo(PX(yy) - 6, PZ(zz) + 6);
@@ -1476,19 +1559,19 @@ function drawDet(){
   // circle centred on the beam, touching the nearest detector edge: labelled with the Bragg resolution
   const rc = Math.max(0, Math.min(wy - Math.abs(S.beamX), hz - Math.abs(S.beamY)));
   if (rc > 0){
-    ctxD.strokeStyle = 'rgba(125,165,255,0.85)'; ctxD.lineWidth = 1.3; ctxD.setLineDash([5, 4]);
+    ctxD.strokeStyle = T.circStroke; ctxD.lineWidth = 1.3; ctxD.setLineDash([5, 4]);
     ctxD.beginPath(); ctxD.arc(PX(0), PZ(0), rc * sc, 0, 2 * Math.PI); ctxD.stroke();
     ctxD.setLineDash([]);
     const twoTh = Math.atan(rc / S.detDist) / DEG;                   // scattering angle 2θ at the circle edge
     const dRes = LAMBDA / (2 * Math.sin(twoTh * DEG / 2));            // Bragg: d = λ/(2 sin θ), θ = half of 2θ
     const circTxt = '2θ = ' + twoTh.toFixed(1) + '°, d = ' + dRes.toFixed(2) + ' Å (' + eKeV().toFixed(2) + ' keV)';
     ctxD.font = '10px system-ui, sans-serif'; ctxD.textAlign = 'center';
-    ctxD.lineWidth = 3; ctxD.strokeStyle = 'rgba(7,11,20,0.85)';
+    ctxD.lineWidth = 3; ctxD.strokeStyle = T.labelStroke;
     ctxD.strokeText(circTxt, PX(0), PZ(0) - 12);
-    ctxD.fillStyle = '#9fc0ff'; ctxD.fillText(circTxt, PX(0), PZ(0) - 12);
+    ctxD.fillStyle = T.circText; ctxD.fillText(circTxt, PX(0), PZ(0) - 12);
     ctxD.textAlign = 'left';
   }
-  ctxD.fillStyle = '#7c8aa5'; ctxD.font = '10px system-ui, sans-serif';
+  ctxD.fillStyle = T.muted; ctxD.font = '10px system-ui, sans-serif';
   ctxD.fillText('+' + wy.toFixed(1), x0 + 4, y0 + dh + 13);
   ctxD.fillText('+' + hz.toFixed(1), 4, y0 + 10);
   ctxD.fillText('0', PX(0) - 3, y0 + dh + 13);
@@ -1795,8 +1878,7 @@ const aC = new Float64Array(NDET * NDET), bC = new Float64Array(NDET * NDET), cC
 const aD = new Float64Array(NDET * NDET), bD = new Float64Array(NDET * NDET), cD = new Float64Array(NDET * NDET);
 
 function fracRGB(t){
-  const stops = [[0,[58,44,120]],[0.1,[96,48,142]],[0.3,[166,54,126]],[0.5,[226,84,88]],
-                 [0.75,[250,152,72]],[1,[253,232,128]]];
+  const stops = T.ramp;
   for (let i = 1; i < stops.length; i++){
     if (t <= stops[i][0]){
       const u = (t - stops[i-1][0]) / (stops[i][0] - stops[i-1][0]);
@@ -1808,7 +1890,7 @@ function fracRGB(t){
 function paintColumn(col){
   for (let i = 0; i < MAPH; i++){
     const f = mapFrac[i * MAPW + col];
-    const rgb = f > 0 ? fracRGB(Math.min(1, f / RAMP_MAX)) : [10, 17, 32];
+    const rgb = f > 0 ? fracRGB(Math.min(1, f / RAMP_MAX)) : T.mapZero;
     const idx = ((MAPH - 1 - i) * MAPW + col) * 4;
     mapImg.data[idx] = rgb[0]; mapImg.data[idx+1] = rgb[1]; mapImg.data[idx+2] = rgb[2];
   }
@@ -1893,7 +1975,7 @@ function startMap(){
   const id = ++mapJobId;
   mapDone = 0;
   for (let i = 0; i < mapImg.data.length; i += 4){
-    mapImg.data[i] = 22; mapImg.data[i+1] = 32; mapImg.data[i+2] = 56;
+    mapImg.data[i] = T.mapInit[0]; mapImg.data[i+1] = T.mapInit[1]; mapImg.data[i+2] = T.mapInit[2];
   }
   (function step(){
     if (id !== mapJobId) return;
@@ -1915,12 +1997,12 @@ const MP = { x: 36, y: 10, w: 280, h: 258 };
 function drawShadowMap(){
   const WH = fitBox(cvM, ctxM, 296 / 322), W = WH[0], H = WH[1];
   MP.x = 36; MP.y = 10; MP.w = W - 36 - 10; MP.h = H - 10 - 28;
-  ctxM.fillStyle = '#0a1120'; ctxM.fillRect(0, 0, W, H);
+  ctxM.fillStyle = T.mapBg; ctxM.fillRect(0, 0, W, H);
   ctxM.imageSmoothingEnabled = true;
   ctxM.drawImage(offMap, MP.x, MP.y, MP.w, MP.h);
-  ctxM.strokeStyle = '#3b5384'; ctxM.lineWidth = 1;
+  ctxM.strokeStyle = T.mapBorder2; ctxM.lineWidth = 1;
   ctxM.strokeRect(MP.x - 0.5, MP.y - 0.5, MP.w + 1, MP.h + 1);
-  ctxM.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctxM.strokeStyle = T.mapGrid;
   ctxM.beginPath();
   for (let g = 0; g <= 240; g += 60){
     const gx = MP.x + (g - KAPPA_MIN) / (KAPPA_MAX - KAPPA_MIN) * MP.w;
@@ -1934,14 +2016,14 @@ function drawShadowMap(){
   // crosshair at current (omega, kappa)
   const omA = ((S.omega % 360) + 360) % 360;   // map axis runs 0..360, motor state -180..180
   const cx = MP.x + (S.kappa - KAPPA_MIN) / (KAPPA_MAX - KAPPA_MIN) * MP.w, cy = MP.y + (360 - omA) / 360 * MP.h;
-  ctxM.strokeStyle = '#38bdf8'; ctxM.setLineDash([4, 3]); ctxM.lineWidth = 1;
+  ctxM.strokeStyle = T.beamDot; ctxM.setLineDash([4, 3]); ctxM.lineWidth = 1;
   ctxM.beginPath();
   ctxM.moveTo(cx, MP.y); ctxM.lineTo(cx, MP.y + MP.h);
   ctxM.moveTo(MP.x, cy); ctxM.lineTo(MP.x + MP.w, cy);
   ctxM.stroke(); ctxM.setLineDash([]);
   ctxM.beginPath(); ctxM.arc(cx, cy, 3.2, 0, 2 * Math.PI);
-  ctxM.fillStyle = '#fff'; ctxM.fill(); ctxM.strokeStyle = '#38bdf8'; ctxM.lineWidth = 1.5; ctxM.stroke();
-  ctxM.fillStyle = '#8fa1c0'; ctxM.font = '10px system-ui, sans-serif';
+  ctxM.fillStyle = T.white; ctxM.fill(); ctxM.strokeStyle = T.beamDot; ctxM.lineWidth = 1.5; ctxM.stroke();
+  ctxM.fillStyle = T.muted2; ctxM.font = '10px system-ui, sans-serif';
   ctxM.textAlign = 'center';
   for (let g = 0; g <= 240; g += 60)
     ctxM.fillText(String(g), MP.x + (g - KAPPA_MIN) / (KAPPA_MAX - KAPPA_MIN) * MP.w, MP.y + MP.h + 12);
@@ -1955,21 +2037,22 @@ function drawShadowMap(){
   ctxM.fillText('omega (deg)', 0, 0);
   ctxM.restore();
   if (mapDone < MAPW){
-    ctxM.fillStyle = 'rgba(10,17,32,0.75)';
+    ctxM.fillStyle = T.mapTipBg;
     ctxM.fillRect(MP.x, MP.y, MP.w, MP.h);
-    ctxM.fillStyle = '#cbd5e1'; ctxM.font = '11px system-ui, sans-serif';
+    ctxM.fillStyle = T.text2; ctxM.font = '11px system-ui, sans-serif';
     ctxM.fillText('computing map… ' + Math.round(100 * mapDone / MAPW) + '%', MP.x + MP.w/2, MP.y + MP.h/2);
   }
 }
 // map legend
-(function(){
+function drawLegend(){
   const c = $('cleg').getContext('2d');
   for (let px = 0; px < c.canvas.width; px++){
     const rgb = fracRGB(px / (c.canvas.width - 1));
     c.fillStyle = 'rgb(' + rgb.join(',') + ')';
     c.fillRect(px, 0, 1, 10);
   }
-})();
+}
+drawLegend();
 
 // map interaction
 function mapCell(e){
@@ -2081,11 +2164,18 @@ if (window.ResizeObserver){
   ro.observe(cv3.parentElement); ro.observe(cvD); ro.observe(cvM);
 }
 $('npzBtn').addEventListener('click', downloadNpz);
-return { S: S, buildMaskNpz: buildMaskNpz, maskGeoNpz: maskGeoNpz, armQuadLab: armQuadLab, blockedYZ: blockedYZ, cosDelta: cosDelta, pinDir: pinDir, kappaAxisDir: kappaAxisDir, refresh: psSchedule, refreshNow: psRefresh, startMap: startMap, scheduleMap: scheduleMap };
+return { S: S, buildMaskNpz: buildMaskNpz, maskGeoNpz: maskGeoNpz, armQuadLab: armQuadLab, blockedYZ: blockedYZ, cosDelta: cosDelta, pinDir: pinDir, kappaAxisDir: kappaAxisDir, repaint: function(){ for (let c = 0; c < mapDone; c++) paintColumn(c); offCtx.putImageData(mapImg, 0, 0); drawLegend(); drawShadowMap(); }, refresh: psSchedule, refreshNow: psRefresh, startMap: startMap, scheduleMap: scheduleMap };
 
 })();
 
 /* ---------- init ---------- */
+(function(){
+  var b = el('themeBtn');
+  if (b){
+    b.textContent = theme === 'light' ? '\u2600 light' : '\u263e dark';
+    b.addEventListener('click', function(){ setTheme(theme === 'dark' ? 'light' : 'dark'); });
+  }
+})();
 GONIO_OFFSET = PS.S.mount + (PS.S.kappaSign < 0 ? 180 : 0);
 buildParts(state.alpha);
 refresh();
